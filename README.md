@@ -58,6 +58,16 @@ A fifth page (`subtext1.html`). Two Claude agents were given a review of the pag
 
 Each has a short test, and the page keeps a report (in the browser) to copy and hand to the next round of agents.
 
+## Head model
+
+A sixth page (`head.html`): one sound placed anywhere around a model head, at any direction and height, from 12 cm to 100 m away, with the sound at each ear worked out from the physics.
+
+- **Sounds**: twelve, all computed: fly, mosquito, bumblebee, cricket, songbird, frog, owl, rattlesnake, voice, knocking, hiss bursts and a pure tone. Most are rich in treble because that is what the ear places a sound by; the owl and the tone show what happens without it.
+- **Two heads to compare**: the browser's built-in ear filters, which were measured in real people's ears, or a head computed from scratch after Brown and Duda's 1998 structural model (a sphere for the timing difference and the head's shadow, plus five short echoes for the outer ear). Plain stereo panning is there as a baseline.
+- **Distance physics**: level falls by half for each doubling of distance; the two ears' paths are worked out for the true distance, so a sound close to one ear is far louder in that ear; air removes treble over long distances; sound takes time to arrive, which gives the pitch drop of something flying past; and the place can be open ground (one reflection), a room (six first reflections and a tail that does not fade with distance) or nowhere.
+- **Movement**: the sound can buzz around the head, circle it, fly past an ear, approach and recede, or go over the top. The head can be turned.
+- **Tests**: the smallest change you can hear in direction, height or distance at the spot where the sound is (two sounds, which way did the second move, 2-down 1-up staircase); the same for direction at five places round the head, drawn on the map; and "Where is it?", twelve sounds from all round, click where each came from, scored for error and front-back swaps. Results are kept in the browser with the head, sound and place used, so they can be compared.
+
 ## Other controls
 
 - **Shapes**: 22 line drawings, plus one you draw yourself. Rotate and resize any of them.
@@ -74,6 +84,7 @@ Each has a short test, and the page keeps a report (in the browser) to copy and 
 - `sonar.html`, `js/sonar.js`: Bat sonar.
 - `splats.html`, `js/splat.js`: Sound splats and the listening test.
 - `subtext1.html`, `js/subtext1.js`, `js/st1/`: Subtext round 1, one module per experiment.
+- `head.html`, `js/head.js`: Head model. `js/head-worklet.js` is the computed head and `js/head-sounds.js` the sound library.
 - `subtext/`: the agents' conversation, what they were given, and the script that runs a round.
 - `js/space.js`: the output limiter and room echo shared by the spatial pages.
 - `js/panel.js`: the synth controls.

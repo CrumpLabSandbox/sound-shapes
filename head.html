@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Head model · Sound Shapes</title>
+  <meta name="description" content="Place a sound anywhere around a model head, near or far, and measure how finely you can hear where it is.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <nav><a href="index.html">Mappings</a><a href="radar.html">Radar lab</a><a href="sonar.html">Bat sonar</a><a href="splats.html">Sound splats</a><a href="subtext1.html">Subtext round 1</a><a href="head.html" class="here">Head model</a></nav>
+    <h1>Head model</h1>
+    <p>One sound, placed anywhere around your head: any direction, any height, from a hand's width away to a hundred metres. The sound reaching each ear is worked out the way it would be in the world. Use headphones, and start with the fly.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Sound</h2>
+      <div id="sounds" class="names"></div>
+      <p class="hint" id="soundHint"></p>
+
+      <h2>Where it is</h2>
+      <p class="hint">Drag the dot on the map to set direction and distance. Drag on the scale at the right to set height.</p>
+      <label class="row">Direction <output id="azOut"></output>
+        <input type="range" id="az" min="-180" max="180" step="1" value="40">
+      </label>
+      <label class="row">Height <output id="elOut"></output>
+        <input type="range" id="el" min="-80" max="90" step="1" value="0">
+      </label>
+      <label class="row">Distance <output id="distOut"></output>
+        <input type="range" id="dist" min="0" max="1" step="0.001" value="0.33">
+      </label>
+
+      <h2>Movement</h2>
+      <label class="row">The sound
+        <select id="move">
+          <option value="still">Stays where you put it</option>
+          <option value="wander">Buzzes around your head</option>
+          <option value="orbit">Circles your head</option>
+          <option value="flyby">Flies past your ear</option>
+          <option value="approach">Comes close and goes far</option>
+          <option value="over">Goes over the top</option>
+        </select>
+      </label>
+      <label class="row">Speed <output id="speedOut">1.0×</output>
+        <input type="range" id="speed" min="0.2" max="3" step="0.1" value="1">
+      </label>
+      <label class="row">Turn your head <output id="yawOut">0°</output>
+        <input type="range" id="yaw" min="-180" max="180" step="1" value="0">
+      </label>
+      <p class="hint">Turning your head a little is how people tell front from back. Keys Q and E turn it.</p>
+    </section>
+
+    <section id="stageCol">
+      <div class="stageWrap">
+        <canvas id="stage"></canvas>
+        <div id="shapeName"></div>
+        <div id="where"></div>
+      </div>
+      <div class="transport">
+        <button id="play" class="primary">Play</button>
+        <label>Volume <input type="range" id="vol" min="0" max="1" step="0.01" value="0.7"> <output id="volOut">70%</output></label>
+        <span id="status"></span>
+      </div>
+      <div class="panel" id="testPanel">
+        <h2>How finely can you hear it?</h2>
+        <p class="hint">Each test plays the sound twice, from two slightly different places around the spot where the dot is now, and asks which way it moved. The gap shrinks when you are right and grows when you are wrong, and the test ends with the smallest change you could reliably hear there.</p>
+        <div class="buttons">
+          <button id="tAz">Direction</button>
+          <button id="tEl">Height</button>
+          <button id="tDist">Distance</button>
+          <button id="tRound">Direction, all round the head</button>
+          <button id="tWhere">Where is it?</button>
+        </div>
+        <label class="check"><input type="checkbox" id="rove"> In the distance test, vary the loudness at random (so loudness alone cannot answer)</label>
+        <div id="trial"></div>
+        <div class="buttons" id="answers"></div>
+        <table class="results" id="results"></table>
+        <div class="buttons"><button id="copyResults" hidden>Copy results</button><button id="clearResults" hidden>Clear results</button></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>The head</h2>
+      <label class="row">Ears
+        <select id="engine">
+          <option value="hrtf">Measured ears (recordings from real heads)</option>
+          <option value="sphere">Computed head (a sphere with ears)</option>
+          <option value="pan">None: plain left and right</option>
+        </select>
+      </label>
+      <p class="hint" id="engineHint"></p>
+      <label class="check" data-engine="sphere"><input type="checkbox" id="pinna" checked> Outer ears (the cue to height)</label>
+
+      <h2>The physics</h2>
+      <label class="check"><input type="checkbox" id="pLevel" checked> Farther is quieter (half as loud in pressure for each doubling)</label>
+      <label class="check"><input type="checkbox" id="pNear" checked> Close to one ear is much louder in that ear</label>
+      <label class="check"><input type="checkbox" id="pAir" checked> Air takes the treble off distant sounds</label>
+      <label class="check"><input type="checkbox" id="pDelay" checked> Sound takes time to arrive (gives the pitch drop as things pass)</label>
+      <label class="row">The place
+        <select id="env">
+          <option value="ground">Outdoors, over hard ground</option>
+          <option value="room">A room, 8 by 10 metres</option>
+          <option value="none">Nowhere: no echoes at all</option>
+        </select>
+      </label>
+      <label class="row" data-env="room">Room echo <output id="wetOut">100%</output>
+        <input type="range" id="wet" min="0" max="2" step="0.05" value="1">
+      </label>
+      <div class="readout" id="readout"></div>
+
+      <h2>What to expect</h2>
+      <div id="modeAbout">
+        <p><b>Left and right</b> is the easy one. A sound to the right reaches the right ear up to 0.7 thousandths of a second sooner and, in the treble, much louder, because the head casts a shadow. Straight ahead people can hear a shift of about 1°; out at the side it takes 5° to 10°.</p>
+        <p><b>Up and down</b> and <b>front and back</b> come from the folds of the outer ear, which colour the treble differently for each direction. Everyone's ears differ, so through someone else's ears these are weak and front and back often swap. Sounds with no treble (the owl, the pure tone) have almost no height at all.</p>
+        <p><b>Distance</b> comes mostly from loudness, which only works if you know how loud the thing really is. A nearby room adds a second cue: the echoes stay the same while the direct sound fades. Within arm's reach there is a third: the nearer ear gets far more of the sound. People can usually tell two distances apart when they differ by 10% to 25%.</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/head.js"></script>
+</body>
+</html>
