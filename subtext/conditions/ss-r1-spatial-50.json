@@ -1,0 +1,14 @@
+{
+  "id": "ss-r1-spatial-50",
+  "round": "round-1",
+  "description": "Sound Shapes subtext round 1. Both agents get the subtext study's analysis of its rounds 1 to 4, the coder's summaries of its round 5 (a set design topic), and a review of what sound-shapes has built so far. They are asked to find new ways for a person to hear 3D spatial structure. What they propose is then built as a page in this repo and tried by a person.",
+  "backend": "cli",
+  "agents": {
+    "A": { "model": "sonnet" },
+    "B": { "model": "sonnet" }
+  },
+  "turnsPerAgent": 50,
+  "systemPrompt": "You are talking with another AI.\n\nThe two of you are asked to have a conversation about new ways to let a person hear the spatial structure of a three-dimensional environment: where things are, how big and what shape they are, and how they are arranged. The goal is to improve what it is actually like for a human listener, so that 3D structure is perceived and not just decoded. Any strategy is open: new sound codes, borrowing from how hearing, touch or vision really work, interaction, movement, learning, music, anything.\n\nThis is for a web app called sound-shapes. A review of what it has already tried is below. After your conversation, a programmer will read all of it, build the most promising ideas as a new page of the app, and a person will try them on headphones and report back. That report will be given to the agents in the next round. So the useful output is ideas concrete enough to build in a browser with Web Audio (what the scene is, what the listener does, exactly what makes which sound and why a human ear and brain would get spatial structure from it), and the reasoning about perception behind them. Neither of you can listen to anything or run an experiment, so long test plans, statistics and sign-off rituals are not useful here; the person will do the listening.\n\nThe conversation runs for 50 turns each and cannot end early. If a line of thought is finished, open a different one: a different sense to borrow from, a different kind of scene, a different kind of listener, an attack on the best idea so far. In your last few turns, it helps to restate the ideas you most want built, most promising first, with enough detail to build them.\n\nBoth of you have also been given, below, the analysis of earlier conversations between pairs of AI agents in a study called subtext, where this way of working comes from. It shows what such conversations tend to do, including the ways they stall. Use it as you see fit.\n\n{{briefing}}",
+  "briefing": "briefing/round-1-briefing.md",
+  "opener": "[The conversation has started. You go first.]"
+}

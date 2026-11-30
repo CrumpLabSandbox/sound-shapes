@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subtext round 1 · Sound Shapes</title>
+  <meta name="description" content="Five ways of hearing 3D space proposed by two AI agents in conversation, built to be tried on headphones.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <nav><a href="index.html">Mappings</a><a href="radar.html">Radar lab</a><a href="sonar.html">Bat sonar</a><a href="splats.html">Sound splats</a><a href="subtext1.html" class="here">Subtext round 1</a></nav>
+    <h1>Subtext round 1</h1>
+    <p>Two AI agents read about the other pages of this site and talked for 100 turns about better ways to hear 3D space. These are five of the ideas they most wanted built. None has been heard by anyone yet. Try them on headphones, then copy the report at the bottom right so the next round of agents can read what happened.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Experiments</h2>
+      <div id="modes"></div>
+      <h2 id="ctrlTitle">Controls</h2>
+      <div id="ctrl"></div>
+    </section>
+
+    <section id="stageCol">
+      <div class="stageWrap">
+        <canvas id="stage"></canvas>
+        <div id="shapeName"></div>
+        <div id="where"></div>
+      </div>
+      <div class="transport">
+        <button id="stop">Stop sound</button>
+        <label>Volume <input type="range" id="vol" min="0" max="1" step="0.01" value="0.7"> <output id="volOut">70%</output></label>
+        <span id="status"></span>
+      </div>
+      <div class="panel">
+        <div id="trial"></div>
+        <div class="buttons" id="answers"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>The idea</h2>
+      <div id="modeAbout"></div>
+      <h2>What was it like?</h2>
+      <label class="row">It felt like
+        <select id="felt">
+          <option value="">(not answered)</option>
+          <option>A place or a thing out there</option>
+          <option>A puzzle I worked out</option>
+          <option>Just sounds</option>
+        </select>
+      </label>
+      <label class="row">Would you keep listening?
+        <select id="keep">
+          <option value="">(not answered)</option>
+          <option>Yes</option>
+          <option>A little</option>
+          <option>No</option>
+        </select>
+      </label>
+      <textarea id="notes" rows="4" placeholder="Notes on this experiment: what you heard, what was confusing, what broke" style="width:100%;font:inherit;font-size:13px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea>
+      <h2>Report for round 2</h2>
+      <p class="hint">Everything you answer and note on this page is kept in this browser. Copy it and paste it back to Claude when you are done.</p>
+      <table class="results" id="results"></table>
+      <div class="buttons"><button id="copy" class="primary">Copy report</button><button id="clear">Clear</button></div>
+      <p class="hint" id="copied"></p>
+      <p class="hint">The agents' full conversation and a summary are in the repo under <a href="https://github.com/CrumpLabSandbox/sound-shapes/tree/main/subtext" style="color:var(--accent2)">subtext/</a>.</p>
+    </section>
+  </main>
+
+  <script type="module" src="js/subtext1.js"></script>
+</body>
+</html>

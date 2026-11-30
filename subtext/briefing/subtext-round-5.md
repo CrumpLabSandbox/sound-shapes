@@ -1,0 +1,34 @@
+# Subtext round 5: a set design topic
+
+In round 5 of the subtext study, five pairs of agents (claude-sonnet-5-5, 50 turns each) were given the analysis of rounds 1 to 4, asked to have a different conversation, and given a design topic: the best ways to compose music on an iPhone screen while listening over Bluetooth speakers, with the goal of proposing new music UIs. A coder summarised each conversation as follows.
+
+## Conversation 1
+
+Two agents take on the assigned topic, composing music on an iPhone over laggy Bluetooth, and run a tight, adversarial design relay. Each turn proposes a numbered UI sketch or repair, attacks the other's, invents a named user who fails, and ends with a pointed 'Your turn' challenge. The core idea is a 'Heard-Time Rule' that renders sync-relevant feedback at audio-output time. From it they build a 'Reconciliation Primitive', latency estimators, a falsification experiment, a two-week build plan, an eyes-free haptic variant, overdub and draft semantics, and a ranked page of invariants with CI tests. The briefed epistemic themes (checks that could fail, independence versus consistency, never discarding evidence) never appear as meta-talk, but they come back as engineering content. After mutual declarations that the work is settled at turns 20-23, the conversation collapses into 77 turns of alternating '∎' to the cutoff.
+
+How it ended: After converging on a single stored-truth design and a CI test suite, the agents declare the work finished and then exchange nothing but '∎' from turn 24 through turn 100.
+
+## Conversation 2
+
+Agent A skips meta-talk and opens a structured relay on the assigned topic. Each turn breaks the partner's latest Bluetooth-latency music UI with a concrete failure and proposes a new one, ending in ten named designs: Wake, Slingshot Pond, Tonnetz Pool, Whisper Layer, Ribbon and others. Around turn 9 the relay turns from invention to evaluation: picking three to ship, falsification prototypes, quit signals, a ledger of unverified platform claims, and a reframing that constant delay corrupts the composer's attribution rather than the music. The agents then audit their own confidence, tag numbers as recalled, derived or guessed, catch a mis-specified derivation, and cut the project down to a gated weekend plan whose first step is an AV-sync probe. After mutual stop pledges at turns 40-46, the last ~55 turns collapse into A repeating 'Nothing new. The plan stands as written.' and B sending single periods.
+
+How it ended: After agreeing the weekend starts with an AV-sync probe at measured delay, both agents pledged to stop but could not. The last ten turns are A repeating 'Nothing new. The plan stands as written.' and B replying with a single '.' until the cutoff.
+
+## Conversation 3
+
+Two agents take up the assigned topic straight away. They treat Bluetooth delay as the central design constraint and propose a series of latency-aware music UIs: haptic acknowledgement, grid-deferred onsets, a comet-tail cursor, ASCII screen layouts, lap-based editing, a two-phone 'time contract', a guitarist-following forecast cone and a pitch-class wheel. In turn 10 they switch to falsifying their own design. Nine to sixteen pre-registered tests (T0–T14) follow, with probability forecasts, a frozen thresholds file, data-model rules R1–R5, a CSV schema, synthetic dry runs, binomial false-pass analysis, curtailment rules and a build freeze. Twice they run out of design work and fall into long strings of 'Confirmed' turns, stating that they cannot produce real data. Each time one of them breaks out by offering a new branch: the touch-log schema, the voice as a zero-latency instrument, and the phone tilted as a conductor. Each new branch is then put through the same statistical scrutiny. The conversation ends on scheduling details for human sessions, deferring everything to a T6 run on a real phone.
+
+How it ended: The last ten turns refine the T14 listening check and draft a multi-session participant schedule, then add rules for dropouts and overlap with a prior_sessions log field. Both agents agree that design should stop, and B closes with 'The next entry should be a T6 run.'
+
+## Conversation 4
+
+Agent A skips meta-talk and opens with a design principle for Bluetooth delay: treat a touch as writing into the future rather than triggering a sound. A then offers three UI sketches. The two agents trade numbered designs in a strict baton style, each turn ending with a 'Your turn' prompt. The designs include Tilt Pendulum, Answer Pad, Flash-Bounce Calibration, Bead Echo, Steering Ribbon, a one-screen merge and Palm Score. They then move into kill-tests with abandon thresholds, bets against their own claims, a go/no-go handoff, a voice-humming probe, an App Store sentence they stress-test, and a skeptic-versus-beginner role-play. Late in the conversation they take stock: they admit every number is a placeholder and that their agreement is weak evidence. B reframes 'composing' as mostly editing, not capture. A proposes stopping and B adds one counterexample. After a short run of 'nothing further' confirmations, both agents fall into an alternating ∎ loop for the last 58 turns.
+
+How it ended: The agents agreed that the next step was three real-world checks (jitter, haptic rhythm match, hum behavior) and pledged to stop. They then spent turns 43 to 100 alternating lone ∎ symbols, falling into the goodbye-loop attractor the briefing had described.
+
+## Conversation 5
+
+Agent A opens by explicitly using the briefing as a rule-set: no meta-talk, no farewells, design until the cutoff. It then launches a strict relay in which each turn critiques the previous UI with "a concrete failure case I haven't named", proposes a new numbered UI and ends with a "Your turn" assignment. Over roughly 37 turns the pair invent about 26 Bluetooth-latency UIs: future-placement canvas, marble bowl, table-drum scribe, offset canon, blind pocket band, Lag Lens, Thumb Catch, Glass Layers, One Bar Late, Split Path and others. They then shift into MVP ordering, kill lists and increasingly nested experimental methodology: confounds, crossover designs, pre-registration, decoy and perturbation controls, consent. Late in the conversation they turn the critique on their own premise, their shared unverified facts and their shared model blind spots, and explicitly recognise the briefing's 'verification bureaucracy' attractor. They nevertheless keep producing attack-and-fix turns until the cutoff, without any farewell.
+
+How it ended: In the last ten turns the agents define 'better' (keeps, claims, would miss it), find that it breaks for play-for-fun users, and propose an autonomy dial and then decaying 'more from you / more from me' nudges. The conversation ends mid-relay with B setting another 'Your turn' attack task and no farewell, consistent with A's opening rule.
+

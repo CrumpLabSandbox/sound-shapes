@@ -46,6 +46,18 @@ A fourth page (`splats.html`): the sound equivalent of a Gaussian splat scene. T
 - **Spread**: multiplies every angle, because a scene in front of you fills only a narrow slice of the space around the head.
 - **Listening test**: a two-interval test with a 2-down 1-up staircase for left/right, up/down, near/far and small/big. It reports the smallest difference you could reliably hear under the current code, and keeps a table (in the browser) so different codes can be compared.
 
+## Subtext round 1
+
+A fifth page (`subtext1.html`). Two Claude agents were given a review of the pages above and talked for 100 turns about better ways to hear 3D space. Five of the ideas they most wanted are built here to be tried. The conversation, a summary and how to run another round are in [`subtext/`](subtext/README.md).
+
+- **Next door**: music behind a closed door and round a wall. The sound takes the shortest path round the walls, so keeping it straight ahead walks you to it. No code to learn.
+- **Window**: you are carried sideways past two sounds of equal loudness; the nearer one slides past faster.
+- **Click and clap**: one click, and each wall and pillar answers after the time sound takes to go there and back, slowed twelve times. An even row of pillars is an even row of beats.
+- **Slices**: a solid read front to back as a bar of music, using only left-right, pitch and time.
+- **Out there?**: the same beep built four ways, to find what makes a sound seem outside the head.
+
+Each has a short test, and the page keeps a report (in the browser) to copy and hand to the next round of agents.
+
 ## Other controls
 
 - **Shapes**: 22 line drawings, plus one you draw yourself. Rotate and resize any of them.
@@ -61,6 +73,8 @@ A fourth page (`splats.html`): the sound equivalent of a Gaussian splat scene. T
 - `radar.html`, `js/radar.js`, `js/solids.js`: the Radar lab and its 3D shapes.
 - `sonar.html`, `js/sonar.js`: Bat sonar.
 - `splats.html`, `js/splat.js`: Sound splats and the listening test.
+- `subtext1.html`, `js/subtext1.js`, `js/st1/`: Subtext round 1, one module per experiment.
+- `subtext/`: the agents' conversation, what they were given, and the script that runs a round.
 - `js/space.js`: the output limiter and room echo shared by the spatial pages.
 - `js/panel.js`: the synth controls.
 - `js/synth-worklet.js`, `js/audio.js`: the synth (an AudioWorklet) and its main-thread wrapper.
