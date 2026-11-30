@@ -3,10 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>sound-shapes</title>
+  <title>Sound Shapes</title>
+  <meta name="description" content="Ways of hearing line drawings inside one octave, A440 to A880.">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>sound-shapes</h1>
-  <p>Coming soon.</p>
+  <header>
+    <h1>Sound Shapes</h1>
+    <p>A shape is seen all at once. A sound has to unfold over time. Each mapping here is one way of turning a line drawing into sound inside a single octave, A440 to A880.</p>
+  </header>
+
+  <main>
+    <section class="panel" id="shapePanel">
+      <h2>Shape</h2>
+      <div id="library"></div>
+      <label class="row">Rotate <output id="rotOut">0°</output>
+        <input type="range" id="rot" min="0" max="360" step="1" value="0">
+      </label>
+      <label class="row">Size <output id="scaleOut">100%</output>
+        <input type="range" id="scale" min="0.3" max="1.2" step="0.01" value="1">
+      </label>
+      <div class="buttons">
+        <button id="clearDraw" hidden>Clear drawing</button>
+      </div>
+      <h2>Listen blind</h2>
+      <p class="hint">Hide the picture and try to tell the shape from its sound.</p>
+      <div class="buttons">
+        <button id="mystery">Mystery shape</button>
+        <button id="reveal" hidden>Reveal</button>
+      </div>
+      <label class="check"><input type="checkbox" id="showOutline" checked> Show outline</label>
+      <label class="check"><input type="checkbox" id="showTrail" checked> Show sounded points</label>
+      <label class="check"><input type="checkbox" id="showScore" checked> Show pitch over time</label>
+    </section>
+
+    <section id="stageCol">
+      <div class="stageWrap">
+        <canvas id="stage"></canvas>
+        <div id="shapeName"></div>
+      </div>
+      <div class="transport">
+        <button id="play" class="primary">Play</button>
+        <label>Seconds per pass <output id="durOut">6</output>
+          <input type="range" id="dur" min="1" max="20" step="0.5" value="6">
+        </label>
+        <label class="check"><input type="checkbox" id="loop" checked> Loop</label>
+      </div>
+      <div class="scoreWrap" id="scoreWrap">
+        <canvas id="score"></canvas>
+        <div class="scoreLabel" id="scoreLabel">Pitch over time (A440 at the bottom, A880 at the top)</div>
+      </div>
+    </section>
+
+    <section class="panel" id="mapPanel">
+      <h2>Mapping</h2>
+      <div id="modes"></div>
+      <div id="modeAbout">
+        <p id="about"></p>
+        <h3>What to listen for</h3>
+        <p id="hear"></p>
+      </div>
+      <div id="modeOpts">
+        <label class="row" data-opt="yMap">Up and down (y) is
+          <select id="yMap">
+            <option value="bright">Brightness (filter cutoff)</option>
+            <option value="duet">Pitch of a second voice</option>
+            <option value="pan">Stereo position</option>
+            <option value="loud">Loudness</option>
+          </select>
+        </label>
+        <label class="row" data-opt="rate">Points per second <output id="rateOut">8</output>
+          <input type="range" id="rate" min="1" max="30" step="1" value="8">
+        </label>
+        <label class="row" data-opt="pitch">Pitch <output id="pitchOut">A440</output>
+          <input type="range" id="pitch" min="0" max="1" step="0.001" value="0">
+        </label>
+        <label class="check" data-opt="pitch"><input type="checkbox" id="sweep"> Sweep through the octave each pass</label>
+        <label class="row" data-opt="snap">Pitch steps
+          <select id="snap">
+            <option value="none">Continuous</option>
+            <option value="chromatic">12 semitones</option>
+            <option value="major">A major scale</option>
+            <option value="pentatonic">Pentatonic</option>
+          </select>
+        </label>
+      </div>
+
+      <details id="synthPanel" open>
+        <summary>Synthesizer</summary>
+        <label class="row">Preset
+          <select id="preset"></select>
+        </label>
+        <div id="synth"></div>
+      </details>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
