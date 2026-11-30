@@ -73,6 +73,11 @@
           <button id="tRound">Direction, all round the head</button>
           <button id="tWhere">Where is it?</button>
         </div>
+        <p class="hint">Quick checks of the two hard things, a minute each. Run them before and after changing the ear settings to see what helps.</p>
+        <div class="buttons">
+          <button id="tUpDown">Above or below?</button>
+          <button id="tFB">Front or behind?</button>
+        </div>
         <label class="check"><input type="checkbox" id="rove"> In the distance test, vary the loudness at random (so loudness alone cannot answer)</label>
         <div id="trial"></div>
         <div class="buttons" id="answers"></div>
@@ -92,6 +97,19 @@
       </label>
       <p class="hint" id="engineHint"></p>
       <label class="check" data-engine="sphere"><input type="checkbox" id="pinna" checked> Outer ears (the cue to height)</label>
+
+      <h2>Your ears</h2>
+      <p class="hint">Height, and front against behind, are heard through the way the outer ear colours the treble. That colouring is different for everyone, so here it can be adjusted to you.</p>
+      <label class="row">Ear cues <output id="earKOut"></output>
+        <input type="range" id="earK" min="0" max="3" step="0.1" value="1.5">
+      </label>
+      <label class="row">Ear size <output id="earSizeOut"></output>
+        <input type="range" id="earSize" min="0.7" max="1.4" step="0.01" value="1">
+      </label>
+      <div class="buttons"><button id="tEar">Find my ear size (1 minute)</button></div>
+      <p class="hint">Ear cues: 1× is about natural, more is exaggerated, off leaves the head model as it was. Ear size slides the colouring up in pitch for small ears and down for large ones.</p>
+      <label class="check"><input type="checkbox" id="mouseTurn"> Moving the mouse across the map turns my head</label>
+      <p class="hint">In life, front and behind are settled by small head turns: a sound in front slides one way, a sound behind slides the other. With this on, "Front or behind?" keeps the sound playing while you turn.</p>
 
       <h2>The physics</h2>
       <label class="check"><input type="checkbox" id="pLevel" checked> Farther is quieter (half as loud in pressure for each doubling)</label>

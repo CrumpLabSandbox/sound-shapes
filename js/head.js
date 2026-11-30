@@ -23,9 +23,11 @@ const S = {
   move: 'still', speed: 1, t: 0, yaw: 0,
   engine: 'hrtf', pinna: true,
   level: true, near: true, air: true, delay: true, env: 'ground', wet: 1,
+  ear: { k: 1.5, size: 1 }, mouseTurn: false,
   playing: false, test: null, hideDot: false, trail: [], drag: null, mark: null,
 };
 const G = { paths: [] };
+try { Object.assign(S.ear, JSON.parse(localStorage.getItem('headModelEars')) || {}); } catch { /* defaults */ }
 let ctx = null;
 
 // ---------- Geometry ----------
@@ -55,6 +57,36 @@ function earPaths(h) {
   return { r, left: one(-1), right: one(1) };
 }
 
+// The colouring the outer ear and body give a sound from direction u (a
+// unit vector in the head's frame), as filter settings. These are the real
+// cues to height and to front against behind, drawn from the hearing
+// literature, with two things the listener can adjust: how strong they are
+// (1 is roughly natural, more is exaggerated), and the size of the ear,
+// which slides every frequency up for small ears and down for large ones.
+//
+//   in front: a sharp notch that climbs from about 6 kHz below you to
+//     10 kHz above you, and a little extra presence around 3.5 kHz;
+//   above: a lift around 8 kHz (the band that sounds "overhead");
+//   below: less treble, as the body gets in the way;
+//   behind: less treble, as the ear flap gets in the way, and a little
+//     more around 1 kHz.
+function earCues(u, ear = S.ear) {
+  const k = ear.k, sz = ear.size;
+  const sinEl = clamp(u[1], -1, 1), el = Math.asin(sinEl) / DEG;
+  const front = Math.max(0, u[2]), back = Math.max(0, -u[2]);
+  return {
+    notchHz: clamp(8000 * sz * Math.pow(2, (el / 90) * 0.75), 3000, 16000),
+    notchDb: -Math.min(24, 11 * k * front * clamp((75 - el) / 25, 0, 1)),
+    upHz: clamp(8000 * sz, 4000, 14000),
+    upDb: Math.min(15, 8 * k * Math.max(0, sinEl)),
+    shelfHz: 3000 * sz,
+    shelfDb: -Math.min(30, 8 * k * Math.max(0, -sinEl) + 9 * k * back),
+    presHz: 3500 * sz,
+    presDb: Math.min(10, 4 * k * front),
+    backDb: Math.min(8, 3 * k * back),
+  };
+}
+
 // ---------- Sound ----------
 
 // One route from the source to the head: the direct sound, or one echo.
@@ -66,7 +98,14 @@ class Path {
     this.air2 = new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 9000, gain: 0 });
     this.lp = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 20000, Q: 0.5 });
     this.delay = new DelayNode(ctx, { maxDelayTime: 1, delayTime: 0 });
-    this.in.connect(this.air1); this.air1.connect(this.air2); this.air2.connect(this.lp); this.lp.connect(this.delay);
+    // The outer ear's colouring, made adjustable (see earCues below).
+    this.notch = new BiquadFilterNode(ctx, { type: 'peaking', frequency: 8000, Q: 5, gain: 0 });
+    this.up = new BiquadFilterNode(ctx, { type: 'peaking', frequency: 8000, Q: 1.2, gain: 0 });
+    this.shelf = new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 3000, gain: 0 });
+    this.pres = new BiquadFilterNode(ctx, { type: 'peaking', frequency: 3500, Q: 1, gain: 0 });
+    this.back = new BiquadFilterNode(ctx, { type: 'peaking', frequency: 1000, Q: 1.2, gain: 0 });
+    const chain = [this.in, this.air1, this.air2, this.lp, this.notch, this.up, this.shelf, this.pres, this.back, this.delay];
+    for (let i = 0; i < chain.length - 1; i++) chain[i].connect(chain[i + 1]);
     if (engine === 'hrtf') {
       this.pan = new PannerNode(ctx, { panningModel: 'HRTF', distanceModel: 'inverse', rolloffFactor: 0, positionZ: -1 });
       const split = ctx.createChannelSplitter(2), merge = ctx.createChannelMerger(2);
@@ -100,6 +139,12 @@ class Path {
     to(this.lp.frequency, cut);
     to(this.delay.delayTime, S.delay ? Math.min(0.95, r / C) : 0, Math.max(tau, 0.04));
     const u = [h[0] / r, h[1] / r, h[2] / r];
+    const q = earCues(u);
+    to(this.notch.frequency, q.notchHz); to(this.notch.gain, q.notchDb);
+    to(this.up.frequency, q.upHz); to(this.up.gain, q.upDb);
+    to(this.shelf.frequency, q.shelfHz); to(this.shelf.gain, q.shelfDb);
+    to(this.pres.frequency, q.presHz); to(this.pres.gain, q.presDb);
+    to(this.back.gain, q.backDb);
     if (this.pan) {
       to(this.pan.positionX, u[0]); to(this.pan.positionY, u[1]); to(this.pan.positionZ, -u[2]);
       to(this.gl.gain, S.near ? Math.min(4, r / e.left) : 1);
@@ -337,7 +382,7 @@ function draw() {
   }
   // What the tests have found: the smallest change heard at each spot.
   for (const r of results()) {
-    if (r.jnd == null || r.dim === 'where') continue;
+    if (r.jnd == null || (r.dim !== 'az' && r.dim !== 'dist')) continue;
     g.strokeStyle = 'rgba(95,208,197,0.9)';
     g.lineWidth = 3 * dpr;
     g.beginPath();
@@ -416,7 +461,14 @@ stage.addEventListener('pointerdown', (e) => {
   dragTo(x, y);
   if (!S.playing) play(true);
 });
-stage.addEventListener('pointermove', (e) => { if (S.drag) dragTo(...pointerPos(e)); });
+stage.addEventListener('pointermove', (e) => {
+  if (S.drag) return dragTo(...pointerPos(e));
+  if (!S.mouseTurn) return;
+  // Moving the mouse across the map turns the head, up to a quarter turn each way.
+  S.yaw = Math.round(clamp(((pointerPos(e)[0] - V.cx) / V.R) * 90, -90, 90));
+  $('yaw').value = S.yaw; $('yawOut').textContent = `${S.yaw}°`;
+  if (S.test && S.test.live) apply(0.02, S.test.live); else if (!S.test) apply(0.02);
+});
 stage.addEventListener('pointerup', () => { S.drag = null; });
 
 // ---------- Tests ----------
@@ -425,22 +477,24 @@ const KEY = 'headModelResults';
 function results() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
 function saveResult(r) {
   const all = results();
-  all.push({ ...r, ears: S.engine, sound: S.sound, place: S.env, at: new Date().toISOString().slice(0, 16) });
+  all.push({ ...r, ears: S.engine, cues: S.ear.k, size: +S.ear.size.toFixed(2), turn: S.mouseTurn, sound: S.sound, place: S.env, at: new Date().toISOString().slice(0, 16) });
   try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* private mode */ }
   showResults();
 }
 const EARS = { hrtf: 'measured ears', sphere: 'computed head', pan: 'plain stereo' };
-const WHAT = { az: 'Direction', el: 'Height', dist: 'Distance', where: 'Where is it?' };
+const WHAT = { az: 'Direction', el: 'Height', dist: 'Distance', where: 'Where is it?', updown: 'Above or below?', frontback: 'Front or behind?', earsize: 'Ear size' };
+const withText = (r) => `${EARS[r.ears]}${r.cues != null ? `, ear cues ${r.cues}×, size ${r.size}` : ''}${r.turn ? ', head turning' : ''}, ${SOUNDS.find((x) => x.id === r.sound).name.toLowerCase()}, ${{ ground: 'outdoors', room: 'room', none: 'no echoes' }[r.place]}`;
+const spotText = (r) => r.spot || (r.dim === 'where' ? `all round, ${fmtDist(r.r)}` : `${fmtAz(r.az)}, ${fmtEl(r.el)}, ${fmtDist(r.r)}`);
 function showResults() {
   const all = results();
   $('results').innerHTML = all.length
-    ? '<tr><th>Test</th><th>At</th><th>Smallest change heard</th><th>With</th></tr>' + all.slice().reverse().map((r) => `<tr><td>${WHAT[r.dim]}</td><td>${r.dim === 'where' ? `all round, ${fmtDist(r.r)}` : `${fmtAz(r.az)}, ${fmtEl(r.el)}, ${fmtDist(r.r)}`}</td><td>${r.text}</td><td>${EARS[r.ears]}, ${SOUNDS.find((s) => s.id === r.sound).name.toLowerCase()}, ${{ ground: 'outdoors', room: 'room', none: 'no echoes' }[r.place]}</td></tr>`).join('')
+    ? '<tr><th>Test</th><th>At</th><th>Result</th><th>With</th></tr>' + all.slice().reverse().map((r) => `<tr><td>${WHAT[r.dim]}</td><td>${spotText(r)}</td><td>${r.text}</td><td>${withText(r)}</td></tr>`).join('')
     : '';
   $('copyResults').hidden = $('clearResults').hidden = !all.length;
 }
 $('clearResults').addEventListener('click', () => { localStorage.removeItem(KEY); showResults(); });
 $('copyResults').addEventListener('click', async () => {
-  const text = results().map((r) => `${r.at}\t${WHAT[r.dim]}\t${r.dim === 'where' ? 'all round' : `${Math.round(r.az)} deg, ${Math.round(r.el)} deg up`}, ${r.r.toFixed(2)} m\t${r.text}\t${EARS[r.ears]}, ${r.sound}, ${r.place}`).join('\n');
+  const text = results().map((r) => `${r.at}\t${WHAT[r.dim]}\t${spotText(r)}\t${r.text}\t${withText(r)}${r.detail ? `\t${r.detail}` : ''}`).join('\n');
   try { await navigator.clipboard.writeText(text); $('copyResults').textContent = 'Copied'; } catch { $('copyResults').textContent = 'Could not copy'; }
 });
 
@@ -468,7 +522,7 @@ async function beginTest() {
   if (!G.src) startSource();
   S.playing = false; $('play').textContent = 'Play';
   S.move = 'still'; $('move').value = 'still';
-  S.yaw = 0; $('yaw').value = 0; $('yawOut').textContent = '0°';
+  if (!S.mouseTurn) { S.yaw = 0; $('yaw').value = 0; $('yawOut').textContent = '0°'; }
   G.gate.gain.setTargetAtTime(0, ctx.currentTime, 0.01);
 }
 function endTest() {
@@ -606,6 +660,92 @@ async function runWhere() {
   say(`<b>Done.</b> On average you were <b>${Math.round(mean)}°</b> off. Front and back were swapped ${flips} times in 12. Forgiving those, ${Math.round(fixed)}° off. Guessing would be about 90° off.`);
 }
 
+// A test of one weak direction: one sound, say which kind of place it came
+// from. With head turning switched on, the sound stays on until you answer.
+async function runChoice(dim, trials, options, spot) {
+  await beginTest();
+  const T = { n: 0, log: [] };
+  S.test = T;
+  S.hideDot = true;
+  for (const tr of trials) {
+    if (S.test !== T) return;
+    say(`Sound ${T.n + 1} of ${trials.length}. Where did it come from?${S.mouseTurn ? ' Move the mouse across the map to turn your head.' : ''}`);
+    const picked = new Promise((resolve) => { T.pick = resolve; });
+    answers([...options.map((o, i) => [`${o} (${i + 1})`, () => T.pick && T.pick(i)]), ['Hear again', () => { if (!S.mouseTurn) burst(tr.pos, 0.8); }], ['Stop the test', () => { endTest(); say('Stopped.'); T.pick && T.pick(-1); }]]);
+    T.choose = (i) => T.pick && i < options.length && T.pick(i);
+    if (S.mouseTurn) { T.live = tr.pos; apply(0.003, tr.pos); await sleep(120); G.gate.gain.setTargetAtTime(1, ctx.currentTime, 0.01); } else await burst(tr.pos, 0.8);
+    const i = await picked;
+    T.pick = null; T.live = null;
+    G.gate.gain.setTargetAtTime(0, ctx.currentTime, 0.01);
+    if (i < 0 || S.test !== T) return;
+    T.log.push({ want: tr.answer, said: i });
+    T.n++;
+    say(i === tr.answer ? '<b>Right.</b>' : `<b>No</b>, it was ${options[tr.answer].toLowerCase()}.`);
+    await sleep(650);
+  }
+  const k = T.log.filter((x) => x.want === x.said).length, n = T.log.length;
+  const per = options.map((o, i) => `${o.toLowerCase()} ${T.log.filter((x) => x.want === i && x.said === i).length}/${T.log.filter((x) => x.want === i).length}`).join(', ');
+  const detail = T.log.map((x) => `${x.want}${x.said}`).join(' ');
+  saveResult({ dim, ...S.pos, spot, jnd: null, text: `${k} of ${n} right (${per}); guessing gives ${Math.round(n / options.length)}`, detail });
+  endTest();
+  say(`<b>Done.</b> ${k} of ${n} right: ${per}. Guessing would get about ${Math.round(n / options.length)}.`);
+}
+
+const shuffled = (list) => list.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+function runUpDown() {
+  const trials = shuffled([60, 0, -50].flatMap((el, i) => Array.from({ length: 5 }, () => ({ pos: { az: [-30, 0, 30][Math.floor(Math.random() * 3)], el, r: S.pos.r }, answer: i }))));
+  return runChoice('updown', trials, ['Above', 'Ear level', 'Below'], `in front, ${fmtDist(S.pos.r)}`);
+}
+function runFrontBack() {
+  const trials = shuffled([20, 40, -20, -40].flatMap((az) => [0, 1].flatMap(() => [{ pos: { az, el: 0, r: S.pos.r }, answer: 0 }, { pos: { az: wrapDeg(180 - az), el: 0, r: S.pos.r }, answer: 1 }])));
+  return runChoice('frontback', trials, ['In front', 'Behind'], `ear level, ${fmtDist(S.pos.r)}`);
+}
+
+// Find the ear size that suits this listener: the same overhead sound is
+// played through two ear sizes, and the one that sounds higher wins.
+async function runEarSize() {
+  await beginTest();
+  const sizes = [0.72, 0.85, 1.0, 1.18, 1.38], wins = sizes.map(() => 0), before = S.ear.size;
+  const T = { n: 0 };
+  S.test = T;
+  S.hideDot = true;
+  const pos = { az: 0, el: 60, r: Math.min(3, Math.max(0.5, S.pos.r)) };
+  const pairs = shuffled(sizes.flatMap((_, a) => sizes.slice(a + 1).map((__, j) => (Math.random() < 0.5 ? [a, a + 1 + j] : [a + 1 + j, a]))));
+  for (const [a, b] of pairs) {
+    if (S.test !== T) { S.ear.size = before; return; }
+    say(`Pair ${T.n + 1} of ${pairs.length}. The same sound twice, meant to be above you. <b>Which one sounded higher up?</b>`);
+    const picked = new Promise((resolve) => { T.pick = resolve; });
+    const playPair = async () => { S.ear.size = sizes[a]; await burst(pos, 0.7); await sleep(200); S.ear.size = sizes[b]; await burst(pos, 0.7); };
+    answers([['The first (1)', () => T.pick(0)], ['The second (2)', () => T.pick(1)], ['No difference (3)', () => T.pick(2)], ['Hear again', playPair], ['Stop the test', () => { T.pick(-1); }]]);
+    T.choose = (i) => T.pick && i < 3 && T.pick(i);
+    await playPair();
+    const i = await picked;
+    if (i < 0) { S.ear.size = before; endTest(); say('Stopped.'); return; }
+    if (i === 2) { wins[a] += 0.5; wins[b] += 0.5; } else wins[i === 0 ? a : b] += 1;
+    T.n++;
+  }
+  const best = wins.indexOf(Math.max(...wins)), flat = Math.max(...wins) - Math.min(...wins) < 1.5;
+  setEar({ size: flat ? before : sizes[best] });
+  saveResult({ dim: 'earsize', ...pos, spot: 'overhead in front', jnd: null, text: flat ? 'no size stood out' : `size ${sizes[best]} sounded highest`, detail: sizes.map((z, i) => `${z}:${wins[i]}`).join(' ') });
+  endTest();
+  say(flat ? '<b>Done.</b> No ear size sounded clearly higher than the others, so the setting is unchanged.' : `<b>Done.</b> Ear size <b>${sizes[best]}</b> sounded highest most often (${wins[best]} of 4), so it is now set. Try "Above or below?" again to see if it helped.`);
+}
+
+function setEar(change) {
+  Object.assign(S.ear, change);
+  try { localStorage.setItem('headModelEars', JSON.stringify(S.ear)); } catch { /* private mode */ }
+  $('earK').value = S.ear.k; $('earKOut').textContent = S.ear.k === 0 ? 'off' : `${S.ear.k.toFixed(1)}×`;
+  $('earSize').value = S.ear.size; $('earSizeOut').textContent = S.ear.size.toFixed(2);
+  apply();
+}
+$('earK').addEventListener('input', () => setEar({ k: +$('earK').value }));
+$('earSize').addEventListener('input', () => setEar({ size: +$('earSize').value }));
+$('mouseTurn').addEventListener('change', () => { S.mouseTurn = $('mouseTurn').checked; });
+$('tUpDown').addEventListener('click', runUpDown);
+$('tFB').addEventListener('click', runFrontBack);
+$('tEar').addEventListener('click', runEarSize);
+setEar({});
+
 $('tAz').addEventListener('click', () => runJnd('az'));
 $('tEl').addEventListener('click', () => runJnd('el'));
 $('tDist').addEventListener('click', () => runJnd('dist'));
@@ -614,6 +754,7 @@ $('tWhere').addEventListener('click', runWhere);
 
 addEventListener('keydown', (e) => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
+  if (S.test && S.test.choose && /^Digit[1-3]$/.test(e.code)) { S.test.choose(+e.code.slice(5) - 1); e.preventDefault(); return; }
   if (S.test && S.test.answer && (e.code === 'Digit1' || e.code === 'Digit2')) { S.test.answer(e.code === 'Digit1' ? 1 : -1); e.preventDefault(); return; }
   if (e.code === 'KeyQ' || e.code === 'KeyE') { S.yaw = clamp(S.yaw + (e.code === 'KeyE' ? 5 : -5), -180, 180); $('yaw').value = S.yaw; $('yawOut').textContent = `${S.yaw}°`; apply(); }
   if (e.code === 'Space' && !S.test) { play(!S.playing); e.preventDefault(); }
