@@ -27,6 +27,25 @@ A second page (`radar.html`) for the Radar mapping on its own: a beam sweeps out
 - **Space**: each beam's sound is placed where the beam points, with binaural (HRTF) or plain left-right panning. You can sit inside the shape or in front of it, and set the width, how much quieter far points are, and the room echo. Height can also change brightness, since up and down is the hardest direction to hear.
 - **Stretch**: spread one shape's range of distances over the whole octave, so small differences (an octagon against a circle) are easier to hear.
 
+## Bat sonar
+
+A third page (`sonar.html`): fly through a simple 3D world and hear it by echo. Each call sends rays out ahead of you; every surface they meet returns the call after the time sound takes to get there and back, from the direction it was found in.
+
+- **Bringing it into human hearing**: a real bat's echo from 1 m away returns in 6 ms and its call sits at 40 to 80 kHz. A slider slows sound down (20× by default), which stretches the delays into something a person can hear as distance and lowers the call by the same factor. A read-out shows the arithmetic.
+- **Calls**: a falling chirp inside the octave, a slowed-down bat chirp, a click, or a steady tone. Calls can wait for the last echo, speed up as things get close, or run at a fixed rate. Flying towards something raises its echo (Doppler).
+- **Distance as pitch**: the alternative used by some sonar aids for blind people. No calls; each direction hums at a pitch set by the nearest thing in it, A440 to A880.
+- **Ears**: listen in 1, 5 or 15 directions, each placed around the head.
+- **Worlds**: pillars, doorways, a tunnel, and trees with a moth. Soft things (tree crowns) return a smeared echo. You can hide the picture and fly by ear.
+
+## Sound splats
+
+A fourth page (`splats.html`): the sound equivalent of a Gaussian splat scene. The scene is a cloud of soft blobs. Each blob has a short note under a bell-shaped envelope, placed where the blob is, and the scene is played a few blobs at a time.
+
+- **The code**: rules that turn a blob's properties into its note. Direction is placement around the head. Pitch (A440 to A880) can carry height, distance, size or colour. Length can carry size, tone can carry lightness, and distance can dull, quieten and add echo.
+- **Playing order**: at random, or swept nearest-first, left-to-right or top-to-bottom. A pointer "spotlight" plays only the part of the scene you point at.
+- **Spread**: multiplies every angle, because a scene in front of you fills only a narrow slice of the space around the head.
+- **Listening test**: a two-interval test with a 2-down 1-up staircase for left/right, up/down, near/far and small/big. It reports the smallest difference you could reliably hear under the current code, and keeps a table (in the browser) so different codes can be compared.
+
 ## Other controls
 
 - **Shapes**: 22 line drawings, plus one you draw yourself. Rotate and resize any of them.
@@ -40,7 +59,10 @@ A second page (`radar.html`) for the Radar mapping on its own: a beam sweeps out
 - `js/shapes.js`: the shape library and outline geometry.
 - `js/modes.js`: the mappings. Add a new one by adding an entry to `MODES`.
 - `radar.html`, `js/radar.js`, `js/solids.js`: the Radar lab and its 3D shapes.
-- `js/panel.js`: the synth controls, shared by both pages.
+- `sonar.html`, `js/sonar.js`: Bat sonar.
+- `splats.html`, `js/splat.js`: Sound splats and the listening test.
+- `js/space.js`: the output limiter and room echo shared by the spatial pages.
+- `js/panel.js`: the synth controls.
 - `js/synth-worklet.js`, `js/audio.js`: the synth (an AudioWorklet) and its main-thread wrapper.
 - `js/app.js`: controls and drawing for the main page.
 

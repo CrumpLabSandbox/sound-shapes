@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bat sonar · Sound Shapes</title>
+  <meta name="description" content="Fly through a 3D world and hear it the way a bat does, brought into the range of human hearing.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <nav><a href="index.html">Mappings</a><a href="radar.html">Radar lab</a><a href="sonar.html" class="here">Bat sonar</a><a href="splats.html">Sound splats</a></nav>
+    <h1>Bat sonar</h1>
+    <p>You call out, and everything in front of you answers. A bat hears how long each echo takes, where it comes from and how it has changed. Its calls are too high and its echoes too quick for us, so here sound is slowed down and lowered until a person can follow it. Use headphones.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>World</h2>
+      <div id="scenes" class="names"></div>
+      <label class="row">Picture
+        <select id="show">
+          <option value="world">The world and the echoes</option>
+          <option value="echo">Only what has echoed back</option>
+          <option value="blind">Nothing: fly by ear</option>
+        </select>
+      </label>
+      <h2>Fly</h2>
+      <p class="hint">Arrow keys or W A S D to turn and fly, R and F to rise and sink. Or hold the buttons.</p>
+      <div class="pad" id="pad">
+        <button data-k="up" aria-label="Rise">⤒</button><button data-k="fwd" aria-label="Forward">▲</button><button data-k="down" aria-label="Sink">⤓</button>
+        <button data-k="left" aria-label="Turn left">◀</button><button data-k="back" aria-label="Back">▼</button><button data-k="right" aria-label="Turn right">▶</button>
+      </div>
+      <label class="row" style="margin-top:12px">Flying speed <output id="speedOut">1.5 m/s</output>
+        <input type="range" id="speed" min="0.5" max="4" step="0.1" value="1.5">
+      </label>
+      <label class="check"><input type="checkbox" id="cruise"> Keep flying forward</label>
+    </section>
+
+    <section id="stageCol">
+      <div class="stageWrap">
+        <canvas id="stage"></canvas>
+        <div id="shapeName"></div>
+        <div id="where"></div>
+      </div>
+      <div class="transport">
+        <button id="play" class="primary">Start</button>
+        <span id="status"></span>
+      </div>
+      <div class="scoreWrap">
+        <canvas id="score"></canvas>
+        <div class="scoreLabel" id="scoreLabel"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Bringing it into human hearing</h2>
+      <label class="row">Slow sound down <output id="slowOut">20×</output>
+        <input type="range" id="slow" min="1" max="40" step="1" value="20">
+      </label>
+      <div class="readout" id="readout"></div>
+      <label class="row">What you hear
+        <select id="mode">
+          <option value="echo">Calls and their echoes</option>
+          <option value="tone">Distance turned into pitch</option>
+        </select>
+      </label>
+      <p class="hint" id="modeHint"></p>
+
+      <div data-mode="echo">
+        <h2>Call</h2>
+        <label class="row">Kind of call
+          <select id="call">
+            <option value="octave">Falling chirp, A880 to A440</option>
+            <option value="bat">A bat's chirp, slowed down</option>
+            <option value="click">Click</option>
+            <option value="steady">Steady tone (hear speed as pitch)</option>
+          </select>
+        </label>
+        <label class="row">Length of the call <output id="lenOut">50 ms</output>
+          <input type="range" id="len" min="5" max="250" step="5" value="50">
+        </label>
+        <label class="row">When to call
+          <select id="rateMode">
+            <option value="wait">When the last echo is back</option>
+            <option value="near">Faster as things get close</option>
+            <option value="fixed">At a steady rate</option>
+          </select>
+        </label>
+        <label class="row" data-rate="fixed">Calls per second <output id="rateOut">2</output>
+          <input type="range" id="rate" min="0.5" max="20" step="0.5" value="2">
+        </label>
+        <label class="check"><input type="checkbox" id="doppler" checked> Moving towards something raises its echo</label>
+        <label class="row">Loudness of your own call <output id="selfOut">30%</output>
+          <input type="range" id="self" min="0" max="1" step="0.01" value="0.3">
+        </label>
+      </div>
+
+      <div data-mode="tone">
+        <label class="check"><input type="checkbox" id="nearHigh" checked> Closer is higher</label>
+      </div>
+
+      <h2>Ears</h2>
+      <label class="row">Directions listened to
+        <select id="bins">
+          <option value="1">1: straight ahead only</option>
+          <option value="5" selected>5: a row from left to right</option>
+          <option value="15">15: left to right, and up and down</option>
+        </select>
+      </label>
+      <label class="row">How far you can hear <output id="rangeOut">15 m</output>
+        <input type="range" id="range" min="3" max="30" step="1" value="15">
+      </label>
+      <label class="row">Farther is quieter <output id="attenOut">50%</output>
+        <input type="range" id="atten" min="0" max="1" step="0.01" value="0.5">
+      </label>
+      <label class="row">Volume <output id="volOut">70%</output>
+        <input type="range" id="vol" min="0" max="1" step="0.01" value="0.7">
+      </label>
+    </section>
+  </main>
+
+  <script type="module" src="js/sonar.js"></script>
+</body>
+</html>

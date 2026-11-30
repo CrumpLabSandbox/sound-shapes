@@ -7,6 +7,7 @@ import { SOLIDS, castSolid } from './solids.js';
 import { snapPitch, cutOf, RMAX } from './modes.js';
 import { Synth } from './audio.js';
 import { buildSynthPanel, pct } from './panel.js';
+import { makeOutput, makeIR } from './space.js';
 
 const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;
@@ -161,31 +162,14 @@ function castBeam(b, M) {
 
 const G = {}; // audio graph, built on first play
 
-function makeIR(ctx, seconds) {
-  const n = Math.max(1, Math.floor(seconds * ctx.sampleRate));
-  const buf = ctx.createBuffer(2, n, ctx.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = buf.getChannelData(ch);
-    let lp = 0;
-    for (let i = 0; i < n; i++) {
-      const t = i / n;
-      // Noise that fades by 60 dB and loses its top end as it goes.
-      lp += (Math.random() * 2 - 1 - lp) * (0.6 - 0.45 * t);
-      d[i] = lp * Math.pow(10, -3 * t) * (i < 200 ? i / 200 : 1);
-    }
-  }
-  return buf;
-}
-
 function buildSpace() {
   const ctx = synth.ctx;
-  // Placing sounds at a distance makes them quieter, so bring the level back
-  // up and catch any peaks with a limiter.
-  G.master = ctx.createGain();
-  G.master.gain.value = 2.5;
-  G.limit = new DynamicsCompressorNode(ctx, { threshold: -6, knee: 6, ratio: 12, attack: 0.003, release: 0.2 });
-  G.master.connect(G.limit);
-  G.limit.connect(ctx.destination);
+  // Placing sounds at a distance makes them quieter, so the level is brought
+  // back up on the way into the shared limiter.
+  const out = makeOutput(ctx, 1.8);
+  G.master = out.input;
+  G.anL = out.anL;
+  G.anR = out.anR;
   G.conv = ctx.createConvolver();
   G.wet = ctx.createGain();
   G.send = ctx.createGain();
@@ -200,13 +184,6 @@ function buildSpace() {
     p.connect(G.master);
     G.pan.push(p);
   }
-  // For looking at the output while testing.
-  const split = ctx.createChannelSplitter(2);
-  G.limit.connect(split);
-  G.anL = ctx.createAnalyser();
-  G.anR = ctx.createAnalyser();
-  split.connect(G.anL, 0);
-  split.connect(G.anR, 1);
   applySpace(true);
 }
 
@@ -232,10 +209,11 @@ function placeVoice(i, world) {
   y *= sp.width;
   z = -dist + (z + dist) * sp.width;
   const p = G.pan[i];
-  const t = synth.ctx.currentTime;
-  p.positionX.setTargetAtTime(x, t, 0.02);
-  p.positionY.setTargetAtTime(y, t, 0.02);
-  p.positionZ.setTargetAtTime(z, t, 0.02);
+  // Set directly: scheduling a new ramp on every tick piles up thousands of
+  // automation events a second, which is what made long sessions crackle.
+  p.positionX.value = x;
+  p.positionY.value = y;
+  p.positionZ.value = z;
 }
 
 // ---------- Playing ----------

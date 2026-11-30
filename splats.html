@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound splats · Sound Shapes</title>
+  <meta name="description" content="A 3D scene made of soft blobs, heard as a cloud of short sounds, one per blob.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <nav><a href="index.html">Mappings</a><a href="radar.html">Radar lab</a><a href="sonar.html">Bat sonar</a><a href="splats.html" class="here">Sound splats</a></nav>
+    <h1>Sound splats</h1>
+    <p>A splat scene is a cloud of soft blobs, each with a place, a size and a colour. Here every blob also has a sound: a short soft-edged note that comes from where the blob is. Thousands cannot sound at once, so they are played a few at a time and the scene builds up in your ear. Use headphones.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Scene</h2>
+      <div id="scenes" class="names"></div>
+      <p class="hint">Drag the picture to move around the scene. Scroll to move closer or farther.</p>
+      <label class="check"><input type="checkbox" id="orbit"> Circle the scene slowly</label>
+      <label class="check"><input type="checkbox" id="showPic" checked> Show the picture</label>
+      <div class="buttons"><button id="mystery">Mystery scene</button><button id="reveal" hidden>Reveal</button></div>
+
+      <h2>Playing order</h2>
+      <label class="row">Play the splats
+        <select id="order">
+          <option value="sparkle">At random</option>
+          <option value="depth">Nearest first, sweeping away</option>
+          <option value="lr">Left to right</option>
+          <option value="tb">Top to bottom</option>
+        </select>
+      </label>
+      <label class="row" data-order="sweep">Seconds per sweep <output id="sweepOut">2.5</output>
+        <input type="range" id="sweep" min="0.8" max="8" step="0.1" value="2.5">
+      </label>
+      <label class="row">Splats per second <output id="rateOut">30</output>
+        <input type="range" id="rate" min="2" max="90" step="1" value="30">
+      </label>
+      <label class="check"><input type="checkbox" id="spot"> Only play what is near the pointer</label>
+    </section>
+
+    <section id="stageCol">
+      <div class="stageWrap">
+        <canvas id="stage"></canvas>
+        <div id="shapeName"></div>
+        <div id="where"></div>
+      </div>
+      <div class="transport">
+        <button id="play" class="primary">Play</button>
+        <span id="status"></span>
+      </div>
+      <div class="panel" id="testPanel">
+        <h2>Listening test</h2>
+        <p class="hint">Find out how fine a difference you can hear with the code as it is set now. You hear two splats and say which was further right, higher, farther away or bigger. It gets harder when you are right and easier when you are wrong, and ends with the smallest difference you could reliably hear. Change the code and run it again to compare.</p>
+        <div class="buttons">
+          <select id="testDim">
+            <option value="az">Left and right</option>
+            <option value="el">Up and down</option>
+            <option value="dist">Near and far</option>
+            <option value="size">Small and big</option>
+          </select>
+          <button id="testStart">Start test</button>
+          <button id="testA" hidden>First (1)</button>
+          <button id="testB" hidden>Second (2)</button>
+          <button id="testAgain" hidden>Hear again</button>
+        </div>
+        <div id="trial"></div>
+        <table class="results" id="results"></table>
+        <div class="buttons"><button id="clearResults" hidden>Clear results</button></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>The code</h2>
+      <p class="hint">What each property of a splat does to its sound.</p>
+      <label class="row">Pitch (A440 to A880) is
+        <select id="pitchIs">
+          <option value="height">Height: higher up is higher</option>
+          <option value="dist">Distance: closer is higher</option>
+          <option value="size">Size: bigger is lower</option>
+          <option value="hue">Colour: once round the colour wheel</option>
+          <option value="fixed">The same for every splat</option>
+        </select>
+      </label>
+      <label class="row">Length is
+        <select id="lengthIs">
+          <option value="size">Size: bigger lasts longer</option>
+          <option value="fixed">The same for every splat</option>
+        </select>
+      </label>
+      <label class="row">Tone is
+        <select id="toneIs">
+          <option value="light">Lightness: paler is brighter</option>
+          <option value="fixed">The same for every splat</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="dull" checked> Farther away sounds duller</label>
+      <label class="row">Farther is quieter <output id="rolloffOut">50%</output>
+        <input type="range" id="rolloff" min="0" max="1" step="0.01" value="0.5">
+      </label>
+      <label class="row">Room echo (more of it on far splats) <output id="wetOut">25%</output>
+        <input type="range" id="wet" min="0" max="1" step="0.01" value="0.25">
+      </label>
+      <h2>Space</h2>
+      <label class="row">Placement
+        <select id="model">
+          <option value="HRTF">Around your head (headphones)</option>
+          <option value="equalpower">Left to right only</option>
+        </select>
+      </label>
+      <label class="row">Spread the scene wider <output id="widenOut">2.0×</output>
+        <input type="range" id="widen" min="1" max="4" step="0.1" value="2">
+      </label>
+      <p class="hint">A scene in front of you takes up a narrow slice of the space around your head. Spreading multiplies every angle, so small differences in direction are easier to hear.</p>
+      <label class="row">Volume <output id="volOut">70%</output>
+        <input type="range" id="vol" min="0" max="1" step="0.01" value="0.7">
+      </label>
+    </section>
+  </main>
+
+  <script type="module" src="js/splat.js"></script>
+</body>
+</html>
