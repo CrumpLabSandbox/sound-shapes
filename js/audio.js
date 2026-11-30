@@ -2,7 +2,10 @@
 // settings to the worklet, and exposes the two output channels for drawing.
 
 export class Synth {
-  constructor() {
+  // voiceOuts: how many voices also get their own mono output (outputs 1..n),
+  // for pages that place each voice in space themselves.
+  constructor({ voiceOuts = 0 } = {}) {
+    this.voiceOuts = voiceOuts;
     this.ctx = null;
     this.node = null;
     this.params = {};
@@ -16,7 +19,11 @@ export class Synth {
     }
     this.ctx = new AudioContext({ latencyHint: 'interactive' });
     await this.ctx.audioWorklet.addModule('js/synth-worklet.js');
-    this.node = new AudioWorkletNode(this.ctx, 'shape-synth', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+    this.node = new AudioWorkletNode(this.ctx, 'shape-synth', {
+      numberOfInputs: 0,
+      numberOfOutputs: 1 + this.voiceOuts,
+      outputChannelCount: [2, ...new Array(this.voiceOuts).fill(1)],
+    });
     this.node.connect(this.ctx.destination);
     const split = this.ctx.createChannelSplitter(2);
     this.node.connect(split);

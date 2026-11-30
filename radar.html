@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar lab · Sound Shapes</title>
+  <meta name="description" content="Hearing flat and solid shapes by sweeping a beam around them, placed in the space around your head.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <nav><a href="index.html">Mappings</a><a href="radar.html" class="here">Radar lab</a></nav>
+    <h1>Radar lab</h1>
+    <p>A beam sweeps out from a point inside the shape. How far it travels before it meets the surface is the pitch, from A440 to A880, and the sound comes from where the beam is pointing. Works with flat shapes and solid ones. Use headphones.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Shape</h2>
+      <div class="seg" id="dim">
+        <button data-v="2d">Flat (2D)</button>
+        <button data-v="3d">Solid (3D)</button>
+      </div>
+      <div id="library" data-dim="2d"></div>
+      <div id="solids" class="names" data-dim="3d"></div>
+      <label class="row">Size <output id="sizeOut">100%</output>
+        <input type="range" id="size" min="0.3" max="1.2" step="0.01" value="1">
+      </label>
+      <label class="row" data-dim="2d">Rotate <output id="rotOut">0°</output>
+        <input type="range" id="rot" min="0" max="360" step="1" value="0">
+      </label>
+      <label class="row" data-dim="3d">Tip forward or back <output id="rxOut">0°</output>
+        <input type="range" id="rx" min="-180" max="180" step="1" value="0">
+      </label>
+      <label class="row" data-dim="3d">Turn left or right <output id="ryOut">0°</output>
+        <input type="range" id="ry" min="-180" max="180" step="1" value="0">
+      </label>
+      <label class="check" data-dim="3d"><input type="checkbox" id="tumble"> Tumble slowly while playing</label>
+      <p class="hint" data-dim="2d">Drag on the stage to move the point the beam sweeps from.</p>
+      <p class="hint" data-dim="3d">Drag on the stage to look at the shape from another side. That changes the picture only, not the sound.</p>
+      <div class="buttons" data-dim="2d"><button id="recentre">Back to the centre</button></div>
+      <label class="check"><input type="checkbox" id="showOutline" checked> Show the shape</label>
+      <label class="check"><input type="checkbox" id="showTrail" checked> Show where the beam has touched</label>
+    </section>
+
+    <section id="stageCol">
+      <div class="stageWrap">
+        <canvas id="stage"></canvas>
+        <div id="shapeName"></div>
+        <div id="where"></div>
+      </div>
+      <div class="transport">
+        <button id="play" class="primary">Play</button>
+        <label>Seconds per pass <output id="durOut">6</output>
+          <input type="range" id="dur" min="1" max="40" step="0.5" value="6">
+        </label>
+        <label class="check"><input type="checkbox" id="loop" checked> Loop</label>
+      </div>
+      <div class="scoreWrap">
+        <canvas id="score"></canvas>
+        <div class="scoreLabel">Pitch over time, one colour per beam (A440 at the bottom, A880 at the top)</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Beam</h2>
+      <label class="row" data-dim="3d">Sweep
+        <select id="pattern">
+          <option value="ring">Ring: round and round at one height</option>
+          <option value="spiral">Spiral: from the top down to the bottom</option>
+        </select>
+      </label>
+      <label class="row" data-dim="3d" data-pat="ring">Height of the ring <output id="elevOut">0°</output>
+        <input type="range" id="elev" min="-85" max="85" step="1" value="0">
+      </label>
+      <label class="row" data-dim="3d" data-pat="spiral">Turns in the spiral <output id="turnsOut">8</output>
+        <input type="range" id="turns" min="2" max="24" step="1" value="8">
+      </label>
+      <label class="row">Beams at once <output id="beamsOut">1</output>
+        <input type="range" id="beams" min="1" max="8" step="1" value="1">
+      </label>
+      <label class="row" data-dim="3d">Extra beams are
+        <select id="arrange">
+          <option value="around">Spread evenly around</option>
+          <option value="stacked">Stacked at different heights</option>
+        </select>
+      </label>
+      <label class="row">When a beam crosses the shape twice, use
+        <select id="hit">
+          <option value="outer">The farthest crossing</option>
+          <option value="inner">The nearest crossing</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="stretch"> Stretch this shape's range to fill the octave</label>
+      <label class="row">Pitch steps
+        <select id="snap">
+          <option value="none">Continuous</option>
+          <option value="chromatic">12 semitones</option>
+          <option value="major">A major scale</option>
+          <option value="pentatonic">Pentatonic</option>
+        </select>
+      </label>
+      <p class="hint" id="beamHint"></p>
+
+      <h2>Space</h2>
+      <label class="row">Placement
+        <select id="model">
+          <option value="HRTF">Around your head (headphones)</option>
+          <option value="equalpower">Left to right only</option>
+        </select>
+      </label>
+      <label class="row">You are
+        <select id="listener">
+          <option value="inside">Inside the shape, where the beam starts</option>
+          <option value="outside">In front of the shape, looking at it</option>
+        </select>
+      </label>
+      <label class="row">Width <output id="widthOut">100%</output>
+        <input type="range" id="width" min="0" max="1" step="0.01" value="1">
+      </label>
+      <label class="row">Farther is quieter <output id="rolloffOut">50%</output>
+        <input type="range" id="rolloff" min="0" max="1" step="0.01" value="0.5">
+      </label>
+      <label class="row">Room echo <output id="wetOut">25%</output>
+        <input type="range" id="wet" min="0" max="1" step="0.01" value="0.25">
+      </label>
+      <label class="row">Room size <output id="roomOut">1.5 s</output>
+        <input type="range" id="room" min="0.3" max="5" step="0.1" value="1.5">
+      </label>
+      <label class="check"><input type="checkbox" id="heightBright"> Higher points also sound brighter</label>
+
+      <details id="synthPanel">
+        <summary>Synthesizer</summary>
+        <label class="row">Preset
+          <select id="preset"></select>
+        </label>
+        <div id="synth"></div>
+      </details>
+    </section>
+  </main>
+
+  <script type="module" src="js/radar.js"></script>
+</body>
+</html>

@@ -12,7 +12,8 @@ const TAU = Math.PI * 2;
 const CUT_LO = 500;
 const CUT_HI = 10000;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const cutOf = (y) => CUT_LO * Math.pow(CUT_HI / CUT_LO, clamp01(y));
+export const RMAX = 0.6; // distance from the centre that maps to A880
+export const cutOf = (y) => CUT_LO * Math.pow(CUT_HI / CUT_LO, clamp01(y));
 
 const SCALES = {
   none: null,
@@ -250,7 +251,7 @@ export const MODES = [
     id: 'radial',
     name: 'Radar',
     summary: 'A ray turns about the centre. Distance to the outline is pitch.',
-    about: 'A ray turns once around the centre of the shape, like a radar sweep. The distance from the centre to the outline is the pitch: at the centre A440, at the edge of the square A880. The sound also moves around the stereo field with the ray.',
+    about: 'A ray turns once around the centre of the shape, like a radar sweep. The distance from the centre to the outline is the pitch: A440 at the centre, A880 at the ring drawn on the stage. The sound also moves around the stereo field with the ray.',
     hear: 'A circle is one steady note, because every point is the same distance away. A square is four bumps, a star five tall peaks, an octagon eight ripples: the order of rotational symmetry becomes a count you can hear. Size is transposition.',
     uses: ['snap'],
     axes: { x: 'angle is time', y: 'distance from centre is pitch' },
@@ -270,7 +271,7 @@ export const MODES = [
           const t = ((g.x0 - cx) * ey - (g.y0 - cy) * ex) / den;
           const w = ((g.x0 - cx) * dy - (g.y0 - cy) * dx) / den;
           if (t <= 0 || w < 0 || w > 1) continue;
-          targets.push({ val: clamp01(t / 0.5), x: cx + dx * t, y: cy + dy * t });
+          targets.push({ val: clamp01(t / RMAX), x: cx + dx * t, y: cy + dy * t });
         }
         const ts = dedupe(targets);
         const amp = 0.75 / Math.sqrt(Math.max(1, ts.length));

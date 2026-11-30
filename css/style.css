@@ -264,3 +264,35 @@ summary {
   header { padding: 16px 16px 4px; }
   #library { grid-template-columns: repeat(6, 1fr); }
 }
+
+nav { display: flex; gap: 4px; margin-bottom: 12px; }
+
+nav a {
+  color: var(--dim);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+nav a:hover { color: var(--text); }
+nav a.here { color: var(--accent); border-color: var(--accent); }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.seg button.on { border-color: var(--accent); color: var(--accent); }
+
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.names button { font-size: 13px; padding: 6px 8px; }
+.names button.on { border-color: var(--accent); color: var(--accent); }
+
+#where {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  right: 120px;
+  font-size: 12px;
+  color: var(--dim);
+  pointer-events: none;
+}

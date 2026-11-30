@@ -123,6 +123,9 @@ class ShapeSynth extends AudioWorkletProcessor {
       const v = this.v[vi];
       if (v.astage === 0) continue;
       const ph = v.ph;
+      // In split mode each of the first voices goes to its own mono output,
+      // unpanned, so the page can place it in space.
+      const M = P.split && outputs.length > vi + 1 ? outputs[vi + 1][0] : null;
       for (let i = 0; i < n; i++) {
         // Smoothed controls. Shepard voices glide the short way round the octave.
         if (v.shep) {
@@ -224,8 +227,11 @@ class ShapeSynth extends AudioWorkletProcessor {
           x += (rng / 2147483648 - 1) * P.noise;
         }
         const y = ladder(v.s, x * pre, v.G, k) * post * e;
-        L[i] += y * v.pl;
-        R[i] += y * v.pr;
+        if (M) M[i] += y;
+        else {
+          L[i] += y * v.pl;
+          R[i] += y * v.pr;
+        }
         if (v.astage === 0) break;
       }
     }
@@ -235,6 +241,12 @@ class ShapeSynth extends AudioWorkletProcessor {
     for (let i = 0; i < n; i++) {
       L[i] = Math.tanh(L[i] * vol);
       if (R !== L) R[i] = Math.tanh(R[i] * vol);
+    }
+    if (P.split) {
+      for (let o = 1; o < outputs.length; o++) {
+        const b = outputs[o][0];
+        for (let i = 0; i < n; i++) b[i] = Math.tanh(b[i] * vol);
+      }
     }
     return true;
   }
