@@ -86,6 +86,15 @@ This page is not held to one octave. Pitch can run over one, three, five or seve
 
 Ten ready-made combinations are on the left (hazy distance, distance as pitch, note and octave, natural voices, distance as rhythm, near to far, reading across, outlines, things, and sound's own physics for comparison), and every part of the code can be changed by hand.
 
+## Sound splats 3
+
+An eighth page (`splats3.html`): the same world, with the whole visible scene sounding at once. A splat picture is thousands of faint soft patches that only make a scene together; here every patch of the view gives off a stream of tiny sound grains from where it is.
+
+- **The grain** is a pure tone under a bell-shaped envelope, a few hundredths of a second long: the sound counterpart of the Gabor patch, and the unit Gabor proposed for hearing in 1947. Each grain carries its patch's pitch and octave, a length (near is crisp, far is smooth), a richness, optionally a glide that follows the slope of the surface, and a place between the ears (which ear hears it first, and how much louder).
+- **The synthesiser** (`js/gabor-worklet.js`) is an AudioWorklet that draws grains at random from a table of patches and renders up to 320 at once straight to the two ears, with no panner nodes.
+- **Normalisation** is what keeps it from being a wall of noise. There is a fixed budget of grains a second shared among the patches, and the level is corrected for how many overlap, so a busy scene is no louder than an empty one. Patches that stay the same can fade, so that movement and change stand out. Outlines can take a larger share than flat surfaces. Attention can pull the budget towards the pointer.
+- **Nine fields to try**: the whole field, depth field, note and octave, colours, slopes, only what changes, outlines, zoomed in (30 grains a second, each one audible) and flood (2,500 a second).
+
 ## Other controls
 
 - **Shapes**: 22 line drawings, plus one you draw yourself. Rotate and resize any of them.
@@ -104,6 +113,7 @@ Ten ready-made combinations are on the left (hazy distance, distance as pitch, n
 - `subtext1.html`, `js/subtext1.js`, `js/st1/`: Subtext round 1, one module per experiment.
 - `head.html`, `js/head.js`: Head model. `js/head-worklet.js` is the computed head and `js/head-sounds.js` the sound library.
 - `splats2.html`, `js/splat2.js`: Sound splats 2. `js/world.js` builds its world.
+- `splats3.html`, `js/splat3.js`, `js/gabor-worklet.js`: Sound splats 3 and its grain synthesiser. `js/splat-view.js` is the world viewer (camera, picture, ear's eye view).
 - `subtext/`: the agents' conversation, what they were given, and the script that runs a round.
 - `js/space.js`: the output limiter and room echo shared by the spatial pages.
 - `js/panel.js`: the synth controls.

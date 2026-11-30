@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound splats 3 · Sound Shapes</title>
+  <meta name="description" content="A whole scene sounding at once: every visible patch gives off a stream of tiny sound grains, kept in balance by the kinds of normalisation the eye uses.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <nav><a href="index.html">Mappings</a><a href="radar.html">Radar lab</a><a href="sonar.html">Bat sonar</a><a href="splats.html">Sound splats</a><a href="subtext1.html">Subtext round 1</a><a href="head.html">Head model</a><a href="splats2.html">Sound splats 2</a><a href="splats3.html" class="here">Sound splats 3</a></nav>
+    <h1>Sound splats 3</h1>
+    <p>A picture made of splats is thousands of faint soft patches that only become a scene when they are all drawn together. This is the same thing in sound. Every patch of the scene in view gives off its own tiny grains of tone, all the time, from where it is. Up close you hear single grains; together they are the scene. Use headphones.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Fields to try</h2>
+      <div id="modes"></div>
+      <div id="modeAbout"></div>
+
+      <h2>Moving</h2>
+      <p class="hint">Drag the picture to look around. W A S D or the arrow keys float you; R and F rise and sink; Shift goes faster.</p>
+      <div class="pad" id="pad">
+        <button data-k="up" aria-label="Rise">⤒</button><button data-k="fwd" aria-label="Forward">▲</button><button data-k="down" aria-label="Sink">⤓</button>
+        <button data-k="left" aria-label="Turn left">◀</button><button data-k="back" aria-label="Back">▼</button><button data-k="right" aria-label="Turn right">▶</button>
+      </div>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="tour"> Take me on a tour</label>
+      <label class="row">Go to
+        <select id="goto">
+          <option value="">(choose a place)</option>
+          <option value="-3.5,1.5,1.5,200">Living room</option>
+          <option value="3.6,1.5,-2.2,40">Kitchen</option>
+          <option value="3.2,1.5,2,60">Bedroom</option>
+          <option value="-2.45,1.6,7,0">Garden, at the front door</option>
+          <option value="2,1.6,12.5,70">By the pond</option>
+          <option value="-2.4,1.7,24,0">Beach, facing the sea</option>
+          <option value="-2,6,34,180">Over the water, looking back</option>
+          <option value="0,24,-10,0">High above the house</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="showPic" checked> Show the picture</label>
+      <label class="check"><input type="checkbox" id="showField" checked> Show the grains as they sound</label>
+    </section>
+
+    <section id="stageCol">
+      <div class="stageWrap">
+        <canvas id="stage"></canvas>
+        <div id="shapeName"></div>
+        <div id="where"></div>
+      </div>
+      <div class="transport">
+        <button id="play" class="primary">Play</button>
+        <label>Volume <input type="range" id="vol" min="0" max="1" step="0.01" value="0.7"> <output id="volOut">70%</output></label>
+        <span id="status"></span>
+      </div>
+      <div class="panel">
+        <h2>The grain</h2>
+        <p class="hint">The unit is a pure tone under a bell-shaped envelope, a few hundredths of a second long: the sound counterpart of the soft striped patch (a Gabor patch) that splat pictures are built from. Dennis Gabor described it for hearing in 1947, as the smallest packet of sound that has both a moment and a pitch. A long grain has a clear pitch and a vague moment. A short one is a clear moment with a vague pitch.</p>
+        <p class="hint">Each grain belongs to one patch of the view and carries what that patch is: its pitch and octave, how long and how rich it is, whether it glides, and where it sits between your ears.</p>
+        <h2>Why it is not a wall of noise</h2>
+        <p class="hint">The scene has about two thousand patches in view. They cannot all be loud at once, so the page does what the eye does. There is a <b>fixed budget</b> of grains a second, shared out among the patches, so a busy scene is no louder than an empty one. Patches that <b>stay the same</b> can be made to fade, as a steady image fades on the eye, so that what moves or changes stands out. <b>Outlines</b> can be given a larger share than flat surfaces. And <b>attention</b> can pull the budget towards the pointer.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>The field</h2>
+      <label class="row">Grains a second <output id="rateOut"></output>
+        <input type="range" id="rate" min="0" max="1" step="0.005" value="0.7">
+      </label>
+      <label class="row">Grain length <output id="lenMulOut"></output>
+        <input type="range" id="lenMul" min="0.25" max="4" step="0.05" value="1">
+      </label>
+
+      <h2>Keeping it in balance</h2>
+      <label class="row">Fade what stays the same <output id="adaptOut"></output>
+        <input type="range" id="adapt" min="0" max="1" step="0.05" value="0.2">
+      </label>
+      <label class="row">Favour outlines <output id="edgeOut"></output>
+        <input type="range" id="edge" min="0" max="1" step="0.05" value="0.3">
+      </label>
+      <label class="row">Attention to the pointer <output id="gazeOut"></output>
+        <input type="range" id="gaze" min="0" max="1" step="0.05" value="0">
+      </label>
+
+      <h2>What a grain says</h2>
+      <label class="row">Range of pitch
+        <select id="range">
+          <option value="one">One octave (A440 to A880)</option>
+          <option value="three">Three octaves</option>
+          <option value="wide">Five octaves</option>
+          <option value="full">Seven octaves</option>
+        </select>
+      </label>
+      <label class="row">Pitch
+        <select id="pitchIs">
+          <option value="height">Height in the view</option>
+          <option value="depth">Distance: nearer is higher</option>
+          <option value="hue">Colour, once round the colour wheel</option>
+          <option value="kind">What it is made of</option>
+          <option value="fixed">Nothing: one pitch</option>
+        </select>
+      </label>
+      <label class="row">Octave
+        <select id="registerIs">
+          <option value="none">Nothing: pitch runs over the whole range</option>
+          <option value="depth">Distance: nearer is in a higher octave</option>
+          <option value="kind">What it is made of</option>
+          <option value="light">Lightness: paler is higher</option>
+        </select>
+      </label>
+      <label class="row">Length
+        <select id="lengthIs">
+          <option value="depth">Distance: near is crisp, far is smooth</option>
+          <option value="fixed">Nothing: all the same</option>
+        </select>
+      </label>
+      <label class="row">Richness
+        <select id="richIs">
+          <option value="depth">Distance: near is rich, far is pure</option>
+          <option value="light">Lightness: paler is richer</option>
+          <option value="none">Nothing: all pure</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="glide"> Grains glide with the slope of the surface</label>
+      <label class="check"><input type="checkbox" id="stretch" checked> Stretch distance to what is in view</label>
+      <label class="check"><input type="checkbox" id="scale" checked> Keep pitches to a five-note scale</label>
+      <label class="row">Spread the view wider between the ears <output id="widenOut"></output>
+        <input type="range" id="widen" min="1" max="3" step="0.1" value="1.8">
+      </label>
+      <div class="readout" id="legend"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/splat3.js"></script>
+</body>
+</html>
