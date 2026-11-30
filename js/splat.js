@@ -259,7 +259,11 @@ function applyCode() {
 }
 
 function playGrain(g, when) {
-  const slot = G.slots.find((s) => s.busy < when);
+  // A channel is free only once its last note has finished by now. Checking
+  // against the new note's start time instead would hand a channel that is
+  // still waiting to play (or still sounding) to the next note, which wipes
+  // out the earlier one.
+  const slot = G.slots.find((s) => s.busy < ctx.currentTime);
   if (!slot) return false;
   slot.busy = when + g.dur + 0.03;
   slot.pan.positionX.value = g.pos[0];
