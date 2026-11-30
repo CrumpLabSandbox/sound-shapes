@@ -69,6 +69,23 @@ A sixth page (`head.html`): one sound placed anywhere around a model head, at an
 - **Movement**: the sound can buzz around the head, circle it, fly past an ear, approach and recede, or go over the top. The head can be turned.
 - **Tests**: the smallest change you can hear in direction, height or distance at the spot where the sound is (two sounds, which way did the second move, 2-down 1-up staircase); the same for direction at five places round the head, drawn on the map; and "Where is it?", twelve sounds from all round, click where each came from, scored for error and front-back swaps; and two one-minute checks, "Above or below?" and "Front or behind?", to run before and after changing the ear settings. Results are kept in the browser with the head, sound and place used, so they can be compared.
 
+## Sound splats 2
+
+A seventh page (`splats2.html`): float through a detailed world and try different ways of hearing what is in view. The world is one continuous place of about 19,000 splats: a three-room house with furniture, a garden with trees, a pond and a fence, a beach, the sea with a boat and a lighthouse, and mountains, clouds and the sun far off. Fly it yourself, jump to a place, or take the tour.
+
+The sound does not copy the physics of sound. It borrows from seeing:
+
+- **Nearer things hide farther things.** The ear is given an "ear's eye view", a 48 by 48 grid over the picture in which each cell keeps only the nearest thing, so nothing behind a wall sounds.
+- **Far things are not dim.** Every note is equally loud unless you choose otherwise. Distance can be carried by pitch, by haze (duller and more echoing), by rhythm (three taps near, one far), by length, or by the order things are played in.
+- **The eye adapts.** Distance is stretched to whatever is in view, so a room and a coastline both use the whole range.
+- **Edges matter most.** Outlines can be played alone, found where a neighbouring cell is sky, much farther away, or another thing.
+- **We see objects.** The eight largest things in view can each have one voice, and every material has its own kind of sound (stone pings, wood knocks, cloth hums, leaves rustle, water washes, ground thuds, glass rings, sky breathes).
+- **You look at one thing at a time.** The pointer can act as a gaze that plays only what is near it.
+
+This page is not held to one octave. Pitch can run over one, three, five or seven octaves, which lets it carry two things at once: the note within the octave for one (height, say) and the octave itself for another (distance, or material).
+
+Ten ready-made combinations are on the left (hazy distance, distance as pitch, note and octave, natural voices, distance as rhythm, near to far, reading across, outlines, things, and sound's own physics for comparison), and every part of the code can be changed by hand.
+
 ## Other controls
 
 - **Shapes**: 22 line drawings, plus one you draw yourself. Rotate and resize any of them.
@@ -86,6 +103,7 @@ A sixth page (`head.html`): one sound placed anywhere around a model head, at an
 - `splats.html`, `js/splat.js`: Sound splats and the listening test.
 - `subtext1.html`, `js/subtext1.js`, `js/st1/`: Subtext round 1, one module per experiment.
 - `head.html`, `js/head.js`: Head model. `js/head-worklet.js` is the computed head and `js/head-sounds.js` the sound library.
+- `splats2.html`, `js/splat2.js`: Sound splats 2. `js/world.js` builds its world.
 - `subtext/`: the agents' conversation, what they were given, and the script that runs a round.
 - `js/space.js`: the output limiter and room echo shared by the spatial pages.
 - `js/panel.js`: the synth controls.

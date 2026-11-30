@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound splats 2 · Sound Shapes</title>
+  <meta name="description" content="Float through a house, a garden and out to sea, and try different ways of hearing what is in view.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <nav><a href="index.html">Mappings</a><a href="radar.html">Radar lab</a><a href="sonar.html">Bat sonar</a><a href="splats.html">Sound splats</a><a href="subtext1.html">Subtext round 1</a><a href="head.html">Head model</a><a href="splats2.html" class="here">Sound splats 2</a></nav>
+    <h1>Sound splats 2</h1>
+    <p>Float through a house, out into the garden and down to the sea. What is in view is turned into sound, and you choose how. Nothing here copies the physics of sound: the sun is as easy to hear as the sofa, the way it is as easy to see. Distance has to be carried by something other than loudness, and the whole range of hearing is there to use. Use headphones.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Ways of hearing</h2>
+      <div id="modes"></div>
+      <div id="modeAbout"></div>
+
+      <h2>Moving</h2>
+      <p class="hint">Drag the picture to look around. W A S D or the arrow keys float you; R and F rise and sink; hold Shift to go faster.</p>
+      <div class="pad" id="pad">
+        <button data-k="up" aria-label="Rise">⤒</button><button data-k="fwd" aria-label="Forward">▲</button><button data-k="down" aria-label="Sink">⤓</button>
+        <button data-k="left" aria-label="Turn left">◀</button><button data-k="back" aria-label="Back">▼</button><button data-k="right" aria-label="Turn right">▶</button>
+      </div>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="tour"> Take me on a tour</label>
+      <label class="row">Go to
+        <select id="goto">
+          <option value="">(choose a place)</option>
+          <option value="-3.5,1.5,1.5,200">Living room</option>
+          <option value="3.6,1.5,-2.2,40">Kitchen</option>
+          <option value="3.2,1.5,2,60">Bedroom</option>
+          <option value="-2.45,1.6,7,0">Garden, at the front door</option>
+          <option value="2,1.6,12.5,70">By the pond</option>
+          <option value="-2.4,1.7,24,0">Beach, facing the sea</option>
+          <option value="-2,6,34,180">Over the water, looking back</option>
+          <option value="0,24,-10,0">High above the house</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="showPic" checked> Show the picture</label>
+      <label class="check"><input type="checkbox" id="showEar"> Show what the ear is given</label>
+    </section>
+
+    <section id="stageCol">
+      <div class="stageWrap">
+        <canvas id="stage"></canvas>
+        <div id="shapeName"></div>
+        <div id="where"></div>
+      </div>
+      <div class="transport">
+        <button id="play" class="primary">Play</button>
+        <label>Volume <input type="range" id="vol" min="0" max="1" step="0.01" value="0.7"> <output id="volOut">70%</output></label>
+        <span id="status"></span>
+      </div>
+      <div class="panel">
+        <h2>The idea</h2>
+        <p class="hint">Seeing does several things that plain sound does not, and each control here borrows one of them.</p>
+        <p class="hint"><b>Nearer things hide farther things.</b> The ear is given only the surface you could see from where you are, never what is behind it.</p>
+        <p class="hint"><b>Far things are not dim.</b> Every sound is equally loud unless you choose otherwise, so distance is told by pitch, by haze (duller and more echoing, like far hills looking pale), by rhythm, by length, or by the order things are played in.</p>
+        <p class="hint"><b>The eye adapts to the scene.</b> "Stretch distance to what is in view" spreads whatever is in front of you, a room or a coastline, over the whole range of the sound.</p>
+        <p class="hint"><b>Edges matter most.</b> "Outlines" plays only the places where one thing ends and another begins.</p>
+        <p class="hint"><b>You look at one thing at a time.</b> "Listen where I point" plays only what is near the pointer, in detail.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>What is played</h2>
+      <label class="row">Play
+        <select id="what">
+          <option value="points">Points all over the view</option>
+          <option value="edges">Outlines only</option>
+          <option value="things">One voice for each thing</option>
+          <option value="both">Things, with points behind them</option>
+        </select>
+      </label>
+      <label class="row">In what order
+        <select id="order">
+          <option value="random">Scattered at random</option>
+          <option value="depth">Nearest first, sweeping away</option>
+          <option value="lr">Left to right</option>
+          <option value="tb">Top to bottom</option>
+        </select>
+      </label>
+      <label class="row" data-order="sweep">Seconds per sweep <output id="sweepOut">2.0</output>
+        <input type="range" id="sweep" min="0.6" max="6" step="0.1" value="2">
+      </label>
+      <label class="row">Sounds per second <output id="rateOut">24</output>
+        <input type="range" id="rate" min="2" max="60" step="1" value="24">
+      </label>
+      <label class="check"><input type="checkbox" id="gaze"> Listen where I point</label>
+
+      <h2>The code</h2>
+      <p class="hint">What each part of a sound is used for.</p>
+      <label class="row">Range of pitch
+        <select id="range">
+          <option value="one">One octave (A440 to A880)</option>
+          <option value="three">Three octaves</option>
+          <option value="wide">Five octaves</option>
+          <option value="full">Seven octaves, nearly all of hearing</option>
+        </select>
+      </label>
+      <label class="row">Pitch
+        <select id="pitchIs">
+          <option value="height">Height in the view</option>
+          <option value="depth">Distance: nearer is higher</option>
+          <option value="kind">What it is made of</option>
+          <option value="fixed">Nothing: one pitch</option>
+        </select>
+      </label>
+      <label class="row">Octave
+        <select id="registerIs">
+          <option value="none">Nothing: pitch runs over the whole range</option>
+          <option value="depth">Distance: nearer is in a higher octave</option>
+          <option value="kind">What it is made of</option>
+        </select>
+      </label>
+      <label class="row">Loudness
+        <select id="loudIs">
+          <option value="equal">Nothing: all equally loud</option>
+          <option value="edge">Outlines louder</option>
+          <option value="near">Distance: nearer is louder</option>
+        </select>
+      </label>
+      <label class="row">Haze (dullness and echo)
+        <select id="hazeIs">
+          <option value="depth">Distance: farther is hazier</option>
+          <option value="none">Nothing</option>
+        </select>
+      </label>
+      <label class="row">Rhythm
+        <select id="tapsIs">
+          <option value="none">Nothing: one note each</option>
+          <option value="depth">Distance: near taps three times, far once</option>
+        </select>
+      </label>
+      <label class="row">Length
+        <select id="lengthIs">
+          <option value="fixed">Nothing: all the same</option>
+          <option value="depth">Distance: nearer lasts longer</option>
+          <option value="size">Size of the thing</option>
+        </select>
+      </label>
+      <label class="row">Kind of sound
+        <select id="timbreIs">
+          <option value="mat">What it is made of</option>
+          <option value="light">How light or dark it is</option>
+          <option value="fixed">Nothing: one sound</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="stretch" checked> Stretch distance to what is in view</label>
+      <label class="check"><input type="checkbox" id="scale" checked> Keep pitches to a five-note scale</label>
+      <label class="row">Spread the view wider around the head <output id="widenOut">1.6×</output>
+        <input type="range" id="widen" min="1" max="3" step="0.1" value="1.6">
+      </label>
+      <div class="readout" id="legend"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/splat2.js"></script>
+</body>
+</html>
